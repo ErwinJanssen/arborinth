@@ -208,17 +208,28 @@ class Project:
     def workspaces(self) -> list[Workspace]:
         """List of workspaces for this project.
 
+        Entries in the workspace root whose names are not valid workspace
+        names, such as stray directories created by hand, are skipped:
+        constructing a `Workspace` for them would raise.
+
         Returns:
             A list of Workspace objects that exist for the project.
         """
         try:
-            return [
-                Workspace(name=entry.name, project=self)
-                for entry in self.workspace_root_path.iterdir()
-                if entry.is_dir()
-            ]
+            entries = list(self.workspace_root_path.iterdir())
         except FileNotFoundError:
             return []
+
+        workspaces: list[Workspace] = []
+        for entry in entries:
+            if not entry.is_dir():
+                continue
+            try:
+                _util.validate_workspace_name(entry.name)
+            except ValueError:
+                continue
+            workspaces.append(Workspace(name=entry.name, project=self))
+        return workspaces
 
     def workspace(self, name: str) -> Workspace:
         """Retrieve a workspace by name.

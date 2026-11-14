@@ -36,6 +36,10 @@ and this project adheres to
   clean up after a failed `Project.create_workspace`, so a partially created
   workspace with read-only directories is removed reliably as well.
 
+- `Project.workspaces` and `arborinth workspace list` now skip entries in the
+  workspace root whose names are not valid workspace names (for example a stray
+  directory created by hand) instead of failing with a `ValueError`.
+
 ## v0.3.0 - 2026-11-02
 
 This release hardens the `bubblewrap` jail backend, gives workspaces their own

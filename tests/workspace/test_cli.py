@@ -358,3 +358,23 @@ class TestListCommand:
         )
         assert result.exit_code == 0
         assert "remote_ws" in result.stdout
+
+    def test_list_ignores_invalid_entries(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        cli_runner: click.testing.CliRunner,
+        tmp_git_repo: pathlib.Path,
+    ) -> None:
+        """List command should skip stray entries with invalid names."""
+        monkeypatch.chdir(tmp_git_repo)
+        cli_runner.invoke(main, ["workspace", "create", "ws1"])
+
+        # A stray directory whose name is not a valid workspace name must not
+        # break the listing.
+        workspaces_root = tmp_git_repo / ".arborinth" / "workspaces"
+        (workspaces_root / ".stray").mkdir()
+
+        result = cli_runner.invoke(main, ["workspace", "list"])
+        assert result.exit_code == 0
+        assert "ws1" in result.stdout
+        assert ".stray" not in result.stdout

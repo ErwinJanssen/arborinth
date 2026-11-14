@@ -454,3 +454,16 @@ class TestWorkspaces:
         assert len(workspaces) == len(workspace_names)
         assert all(isinstance(ws, logic.Workspace) for ws in workspaces)
         assert {ws.name for ws in workspaces} == workspace_names
+
+    def test_workspaces_skips_invalid_entries(self, tmp_project: logic.Project) -> None:
+        """Workspaces should skip stray entries with invalid names."""
+        tmp_project.create_workspace("valid")
+
+        # A stray directory with an invalid name, and a plain file, must not
+        # break the listing: constructing a `Workspace` for them would raise.
+        stray = tmp_project.workspace_root_path / ".stray"
+        stray.mkdir(parents=True)
+        (tmp_project.workspace_root_path / "afile").touch()
+
+        workspaces = tmp_project.workspaces
+        assert [ws.name for ws in workspaces] == ["valid"]
