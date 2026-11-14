@@ -9,7 +9,6 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 import shutil
-import subprocess
 
 from arborinth import _util
 from arborinth.workspace import Workspace
@@ -51,22 +50,20 @@ class Project:
             raise ValueError(message)
 
         # Resolve the Git repository root once, so that all paths derived
-        # from it are consistent and no Git command is run per access.
-        try:
-            result = subprocess.run(
-                ["git", "rev-parse", "--show-toplevel"],
-                cwd=self.workdir,
-                capture_output=True,
-                check=True,
-                text=True,
-            )
-        except FileNotFoundError as exc:
-            message = (
+        # from it are consistent and no Git command is run per access. The
+        # environment is inherited rather than isolated: the root must be
+        # found the same way the user's own Git finds it.
+        result = _util.run_git(
+            ["rev-parse", "--show-toplevel"],
+            cwd=self.workdir,
+            isolated=False,
+            check=False,
+            error_message=(
                 f"Cannot determine Git root from {self.workdir}: "
-                f"Git is not installed or not found in PATH."
-            )
-            raise RuntimeError(message) from exc
-        except subprocess.CalledProcessError as exc:
+                f"Git is not installed or not found in PATH"
+            ),
+        )
+        if result.returncode != 0:
             # git command failed - could be not in a repo or other git error
             # Check if the working directory itself has a .git directory or file
             # (worktrees have .git as a file pointing to the actual repo)
@@ -79,12 +76,12 @@ class Project:
                     f"Is this a valid Git repository?"
                 )
             else:
-                stderr_msg = exc.stderr.strip() if exc.stderr else "unknown error"
+                stderr_msg = result.stderr.strip() if result.stderr else "unknown error"
                 message = (
                     f"Cannot determine Git root from {self.workdir}: "
                     f"Git command failed: {stderr_msg}"
                 )
-            raise RuntimeError(message) from exc
+            raise RuntimeError(message)
 
         self.repo_root_path = pathlib.Path(result.stdout.strip())
 

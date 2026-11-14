@@ -8,6 +8,12 @@ and this project adheres to
 
 ## Unreleased
 
+### Project
+
+- `Project` now resolves the Git repository root through `_util.run_git` instead
+  of a hand-rolled `subprocess.run`, so the "Git is not installed" error also
+  includes the underlying error.
+
 ### Shell
 
 - `Workspace.shell`, `Jail.run` and the `arborinth shell` command accept extra
