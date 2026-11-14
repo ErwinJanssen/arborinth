@@ -40,6 +40,10 @@ and this project adheres to
   workspace root whose names are not valid workspace names (for example a stray
   directory created by hand) instead of failing with a `ValueError`.
 
+- `Project.create_workspace` now detects an existing workspace directory
+  atomically with `mkdir(exist_ok=False)` instead of a separate
+  check-then-create, so a concurrent creation cannot slip between the two.
+
 ## v0.3.0 - 2026-11-02
 
 This release hardens the `bubblewrap` jail backend, gives workspaces their own

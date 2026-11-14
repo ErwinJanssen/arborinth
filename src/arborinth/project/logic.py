@@ -152,16 +152,17 @@ class Project:
 
         workspace_path = self.workspace_root_path / name
 
-        # Check if workspace already exists
-        if workspace_path.exists():
-            message = f"Workspace '{name}' already exists at {workspace_path}"
-            raise FileExistsError(message)
-
         # Ensure the project workspace root directory exists
         self.workspace_root_path.mkdir(parents=True, exist_ok=True)
 
-        # Create the workspace directory structure
-        workspace_path.mkdir()
+        # Create the workspace directory structure. `exist_ok=False` makes
+        # the existence check atomic, so a concurrent creation cannot slip
+        # between a separate check and the creation.
+        try:
+            workspace_path.mkdir()
+        except FileExistsError:
+            message = f"Workspace '{name}' already exists at {workspace_path}"
+            raise FileExistsError(message) from None
         workdir_path = workspace_path / "workdir"
 
         # Clone the repository into the workspace/workdir directory. The

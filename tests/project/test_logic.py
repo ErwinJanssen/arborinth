@@ -173,6 +173,19 @@ class TestCreateWorkspace:
         with pytest.raises(FileExistsError):
             tmp_project.create_workspace("duplicate")
 
+    def test_create_workspace_existing_directory_raises(
+        self, tmp_project: logic.Project
+    ) -> None:
+        """`create_workspace` should raise if the directory already exists."""
+        existing = tmp_project.workspace_root_path / "taken"
+        existing.mkdir(parents=True)
+
+        with pytest.raises(FileExistsError, match="already exists"):
+            tmp_project.create_workspace("taken")
+
+        # The pre-existing directory is left untouched.
+        assert existing.is_dir()
+
     def test_create_workspace_cleans_up_read_only_dirs_on_failure(
         self,
         tmp_project: logic.Project,
