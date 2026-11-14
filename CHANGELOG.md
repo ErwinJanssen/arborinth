@@ -18,8 +18,13 @@ and this project adheres to
   the process's stdout and stderr as text on the returned
   `subprocess.CompletedProcess`, for unattended runs. The default is unchanged:
   output is streamed for interactive use.
+- `arborinth shell` reports an invalid workspace name as a clean error instead
+  of an unhandled `ValueError` traceback.
 
 ### Workspaces
+
+- `arborinth workspace create`, `info` and `delete` report an invalid workspace
+  name as a clean error instead of an unhandled `ValueError` traceback.
 
 - `Workspace.delete` now also removes read-only directories. A process run
   inside a workspace can create them, for example a tool that marks the files it

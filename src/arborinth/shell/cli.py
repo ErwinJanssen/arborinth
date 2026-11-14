@@ -93,7 +93,7 @@ def shell(  # noqa: PLR0913, PLR0917
 
     try:
         workspace = project.workspace(workspace_name)
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ValueError) as exc:
         message = str(exc)
         raise click.ClickException(message) from exc
 

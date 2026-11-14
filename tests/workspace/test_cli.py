@@ -104,6 +104,20 @@ class TestCreateCommand:
             or "file exists" in result2.output.lower()
         )
 
+    def test_create_invalid_name_reports_error(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        cli_runner: click.testing.CliRunner,
+        tmp_git_repo: pathlib.Path,
+    ) -> None:
+        """Create command with an invalid name should fail without a traceback."""
+        monkeypatch.chdir(tmp_git_repo)
+        result = cli_runner.invoke(main, ["workspace", "create", "../evil"])
+        assert result.exit_code != 0
+        assert "Error:" in result.output
+        assert "cannot contain path separators" in result.output
+        assert "Traceback" not in result.output
+
 
 class TestDeleteCommand:
     """Tests for the `workspace delete` command."""
@@ -164,6 +178,20 @@ class TestDeleteCommand:
         assert "Error:" in result.output
         assert "does not exist" in result.output
 
+    def test_delete_invalid_name_reports_error(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        cli_runner: click.testing.CliRunner,
+        tmp_git_repo: pathlib.Path,
+    ) -> None:
+        """Delete command with an invalid name should fail without a traceback."""
+        monkeypatch.chdir(tmp_git_repo)
+        result = cli_runner.invoke(main, ["workspace", "delete", "../evil"])
+        assert result.exit_code != 0
+        assert "Error:" in result.output
+        assert "cannot contain path separators" in result.output
+        assert "Traceback" not in result.output
+
 
 class TestInfoCommand:
     """Tests for the `workspace info` command."""
@@ -221,6 +249,20 @@ class TestInfoCommand:
         assert result.exit_code != 0
         assert "Error:" in result.output
         assert "does not exist" in result.output
+
+    def test_info_invalid_name_reports_error(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        cli_runner: click.testing.CliRunner,
+        tmp_git_repo: pathlib.Path,
+    ) -> None:
+        """Info command with an invalid name should fail without a traceback."""
+        monkeypatch.chdir(tmp_git_repo)
+        result = cli_runner.invoke(main, ["workspace", "info", "../evil"])
+        assert result.exit_code != 0
+        assert "Error:" in result.output
+        assert "cannot contain path separators" in result.output
+        assert "Traceback" not in result.output
 
     def test_info_json_format(
         self,

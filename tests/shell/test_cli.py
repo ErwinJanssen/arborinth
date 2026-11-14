@@ -68,6 +68,20 @@ class TestShellCommand:
         assert result.exit_code != 0
         assert "does not exist" in result.output
 
+    def test_shell_with_invalid_workspace_name(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        cli_runner: click.testing.CliRunner,
+        tmp_git_repo: pathlib.Path,
+    ) -> None:
+        """`shell` with an invalid workspace name should fail without a traceback."""
+        monkeypatch.chdir(tmp_git_repo)
+        result = cli_runner.invoke(main, ["shell", "../evil"])
+        assert result.exit_code != 0
+        assert "Error:" in result.output
+        assert "cannot contain path separators" in result.output
+        assert "Traceback" not in result.output
+
     def test_shell_with_command(
         self,
         monkeypatch: pytest.MonkeyPatch,
